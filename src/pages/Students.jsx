@@ -10,6 +10,7 @@ export default function Students() {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('name');
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
   const reset = () => { setForm(empty); setEditing(false); setError(''); };
@@ -23,7 +24,19 @@ export default function Students() {
     reset();
   };
 
-  const shown = students.filter((s) => `${s.regNo} ${s.name}`.toLowerCase().includes(search.toLowerCase()));
+  const shown = students
+    .filter((s) => `${s.regNo} ${s.name}`.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => String(a[sortBy]).localeCompare(String(b[sortBy])));
+
+  // Download the visible records as a spreadsheet file (CSV)
+  const exportCsv = () => {
+    const rows = [['Reg no', 'Name', 'Program', 'Semester'], ...shown.map((s) => [s.regNo, s.name, s.program, s.semester])];
+    const text = rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+    link.download = 'students.csv';
+    link.click();
+  };
 
   return (
     <>
@@ -39,7 +52,13 @@ export default function Students() {
         {editing && <button type="button" className="quiet" onClick={reset}>Cancel</button>}
       </form>
       {error && <p className="error">{error}</p>}
-      <input aria-label="Search students" placeholder="Search records" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <input aria-label="Search students" placeholder="Search records" value={search} onChange={(e) => setSearch(e.target.value)} />{' '}
+      <select aria-label="Sort by" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+        <option value="name">Sort by name</option>
+        <option value="regNo">Sort by reg. no.</option>
+        <option value="semester">Sort by semester</option>
+      </select>{' '}
+      <button className="quiet" onClick={exportCsv}>Export CSV</button>
       <div className="scroll">
         <table>
           <thead><tr><th>Reg. no.</th><th>Name</th><th>Program</th><th>Semester</th><th>Actions</th></tr></thead>
@@ -49,7 +68,7 @@ export default function Students() {
                 <td>{s.regNo}</td><td>{s.name}</td><td>{s.program}</td><td>{s.semester}</td>
                 <td>
                   <button className="quiet" onClick={() => { setForm(s); setEditing(true); setError(''); }}>Edit</button>{' '}
-                  <button className="quiet" onClick={() => { deleteStudent(s.regNo); reset(); }}>Delete</button>
+                  <button className="quiet" onClick={() => { if (window.confirm(`Delete ${s.name}?`)) { deleteStudent(s.regNo); reset(); } }}>Delete</button>
                 </td>
               </tr>
             ))}

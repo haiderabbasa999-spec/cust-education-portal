@@ -6,6 +6,10 @@ React web application for Assignment 3 by **Haider Abbas (BCS241026)**. Demo dat
 - Search and filter courses, view details, enroll or drop
 - Library page using the [Open Library API](https://openlibrary.org/developers/api), with loading and error states
 
+- Dashboard with live counts, dark mode, reading list, sorting and CSV export
+
+- Quick search (Ctrl+K), GPA calculator and assignment planner
+
 ## Built with
 React, React Router, Context API, Vite, CSS
 

@@ -7,7 +7,7 @@ export default function CourseCard({ course }) {
   const isEnrolled = enrolled.includes(code);
 
   return (
-    <article className="card">
+    <article className={`card ${dept.split(' ')[0].toLowerCase()}`}>
       <small>{code}, {credits} credit hours</small>
       <h3><Link to={`/courses/${code}`}>{title}</Link></h3>
       <p>{dept}</p>
